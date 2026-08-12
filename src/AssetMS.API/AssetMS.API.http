@@ -1,0 +1,41 @@
+@AssetMS.API_HostAddress = http://localhost:5179
+
+### Login
+POST {{AssetMS.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@raras.com",
+  "password": "Admin@1234"
+}
+
+###
+
+### Get current user (requires @token from login response)
+# @token = <paste token here>
+GET {{AssetMS.API_HostAddress}}/api/auth/me
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### Get organization tree
+GET {{AssetMS.API_HostAddress}}/api/organization-units/tree
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### Get assets
+GET {{AssetMS.API_HostAddress}}/api/assets?page=1&pageSize=20
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### Get dashboard
+GET {{AssetMS.API_HostAddress}}/api/dashboard
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
