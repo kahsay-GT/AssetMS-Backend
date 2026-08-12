@@ -1,0 +1,38 @@
+# Build output
+bin/
+obj/
+out/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+# NuGet
+packages/
+*.nupkg
+nuget.config
+
+# EF Core temp files
+*.db
+*.db-shm
+*.db-wal
+
+# Uploaded files (runtime only, not source)
+uploads/
+
+# Secrets — never commit real credentials
+appsettings.Production.json
+secrets.json
+.env
+
+# Test results
+TestResults/
+coverage/
+*.trx
+*.coveragexml
+
+# OS
+.DS_Store
+Thumbs.db
