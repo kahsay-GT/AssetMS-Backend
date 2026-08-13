@@ -64,4 +64,12 @@ public class AssetCategoriesController : ControllerBase
         await _service.ArchiveAsync(id, ct);
         return NoContent();
     }
+
+    [HttpDelete("{id:guid}/permanent")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        await _service.DeleteAsync(id, ct);
+        return NoContent();
+    }
 }

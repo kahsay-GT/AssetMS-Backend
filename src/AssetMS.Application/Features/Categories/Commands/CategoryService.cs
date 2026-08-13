@@ -95,6 +95,25 @@ public class CategoryService
         await _auditService.LogAsync(AuditAction.CategoryArchived, "AssetCategory", id.ToString(), cancellationToken: ct);
     }
 
+    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
+    {
+        var category = await _db.AssetCategories.FindAsync(new object[] { id }, ct)
+            ?? throw new NotFoundException("AssetCategory", id);
+
+        // Cannot delete if any assets (including archived) still reference this category
+        var hasAnyAssets = await _db.Assets.AnyAsync(a => a.CategoryId == id, ct);
+        if (hasAnyAssets)
+            throw new DomainException("Cannot delete a category that has assets assigned to it. Delete or reassign all assets first.");
+
+        _db.AssetCategories.Remove(category);
+        await _db.SaveChangesAsync(ct);
+
+        await _auditService.LogAsync(AuditAction.CategoryArchived, "AssetCategory", id.ToString(),
+            previousValues: $"{{\"name\":\"{category.Name}\"}}",
+            notes: "Category permanently deleted",
+            cancellationToken: ct);
+    }
+
     public async Task<CategoryDto> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var c = await _db.AssetCategories.FindAsync(new object[] { id }, ct)
