@@ -66,4 +66,11 @@ public class UsersController : ControllerBase
         await _userService.AssignRolesAsync(id, request, ct);
         return NoContent();
     }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        await _userService.DeleteAsync(id, ct);
+        return NoContent();
+    }
 }

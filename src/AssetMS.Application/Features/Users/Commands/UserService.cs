@@ -84,6 +84,34 @@ public class UserService
         return await GetByIdAsync(id, ct);
     }
 
+    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
+    {
+        var user = await _userManager.FindByIdAsync(id.ToString())
+            ?? throw new NotFoundException("User", id);
+
+        // Prevent deleting yourself
+        if (_currentUser.UserId == id)
+            throw new DomainException("You cannot delete your own account.");
+
+        // Prevent deleting the last administrator
+        var roles = await _userManager.GetRolesAsync(user);
+        if (roles.Contains("Administrator"))
+        {
+            var adminUsers = await _userManager.GetUsersInRoleAsync("Administrator");
+            if (adminUsers.Count <= 1)
+                throw new DomainException("Cannot delete the last Administrator account.");
+        }
+
+        var result = await _userManager.DeleteAsync(user);
+        if (!result.Succeeded)
+            throw new DomainException(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+        await _auditService.LogAsync(AuditAction.UserDeactivated, "User", id.ToString(),
+            previousValues: $"{{\"email\":\"{user.Email}\"}}",
+            notes: "User permanently deleted",
+            cancellationToken: ct);
+    }
+
     public async Task DeactivateAsync(Guid id, CancellationToken ct = default)
     {
         var user = await _userManager.FindByIdAsync(id.ToString())
