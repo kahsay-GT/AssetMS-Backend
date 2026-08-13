@@ -8,7 +8,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         // Register all FluentValidation validators from the Application assembly
-        services.AddValidatorsFromAssemblyContaining<DependencyInjection>();
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
         return services;
     }
 }
