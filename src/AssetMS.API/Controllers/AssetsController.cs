@@ -79,12 +79,21 @@ public class AssetsController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>Archive an asset (Admin only)</summary>
-    [HttpDelete("{id:guid}")]
+    /// <summary>Archive an asset — soft delete (Admin only)</summary>
+    [HttpPatch("{id:guid}/archive")]
     [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> Archive(Guid id, CancellationToken ct)
     {
         await _assetService.ArchiveAsync(id, ct);
+        return NoContent();
+    }
+
+    /// <summary>Permanently delete an asset (Admin only)</summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        await _assetService.DeleteAsync(id, ct);
         return NoContent();
     }
 

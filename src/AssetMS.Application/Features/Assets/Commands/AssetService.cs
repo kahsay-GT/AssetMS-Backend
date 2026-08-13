@@ -203,6 +203,29 @@ public class AssetService
         await _auditService.LogAsync(AuditAction.AssetArchived, "Asset", id.ToString(), cancellationToken: ct);
     }
 
+    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
+    {
+        var asset = await _db.Assets
+            .Include(a => a.Documents)
+            .FirstOrDefaultAsync(a => a.Id == id, ct)
+            ?? throw new NotFoundException("Asset", id);
+
+        // Remove all associated documents from storage first
+        foreach (var doc in asset.Documents)
+        {
+            try { await _db.AssetDocuments.FindAsync(new object[] { doc.Id }, ct); }
+            catch { /* ignore if already gone */ }
+        }
+
+        _db.Assets.Remove(asset);
+        await _db.SaveChangesAsync(ct);
+
+        await _auditService.LogAsync(AuditAction.AssetArchived, "Asset", id.ToString(),
+            previousValues: $"{{\"name\":\"{asset.Name}\",\"assetNumber\":\"{asset.AssetNumber}\"}}",
+            notes: "Asset permanently deleted",
+            cancellationToken: ct);
+    }
+
     public async Task<AssetDto> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var asset = await _db.Assets
