@@ -77,11 +77,25 @@ The project follows **Clean Architecture**:
 
 ## PostgreSQL Setup
 
-Create the database (if it doesn't exist):
+### Option 1: Quick Setup (using provided script)
+
+Run the setup script as the postgres superuser:
+
+```bash
+psql -U postgres -f database-setup.sql
+```
+
+This creates the `assetms` database with default settings.
+
+### Option 2: Manual Setup
+
+Create the database manually:
 
 ```bash
 psql -U postgres -c "CREATE DATABASE assetms;"
 ```
+
+### Connection Configuration
 
 The application is configured to connect to:
 
@@ -89,7 +103,13 @@ The application is configured to connect to:
 Host=localhost; Database=assetms; Username=postgres; Password=password
 ```
 
-To use different credentials, update `appsettings.Development.json` or set environment variables (see below).
+To use different credentials, update `appsettings.Development.json` or set environment variables (see [Environment Configuration](#environment-configuration)).
+
+### Verify Connection
+
+```bash
+psql -U postgres -d assetms -c "SELECT version();"
+```
 
 ---
 
