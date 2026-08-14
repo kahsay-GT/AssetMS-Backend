@@ -1,7 +1,6 @@
 using AssetMS.Domain.Entities;
 using AssetMS.Domain.Enums;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -22,6 +21,8 @@ public static class DatabaseSeeder
             await db.Database.MigrateAsync();
             await SeedRolesAsync(roleManager, logger);
             await SeedUsersAsync(userManager, logger);
+            await SeedPermissionsAsync(db, logger);
+            await SeedRolePermissionsAsync(db, roleManager, logger);
             await SeedOrganizationUnitsAsync(db, logger);
             await SeedCategoriesAsync(db, logger);
             await SeedAssetsAsync(db, userManager, logger);
@@ -183,5 +184,78 @@ public static class DatabaseSeeder
         await db.SaveChangesAsync();
 
         logger.LogInformation("Seeded {Count} assets.", assets.Length);
+    }
+
+    // ── Permissions ────────────────────────────────────────────────────────────
+    private static async Task SeedPermissionsAsync(ApplicationDbContext db, ILogger logger)
+    {
+        if (await db.Permissions.AnyAsync()) return;
+
+        var permissions = Permissions.All.Select(p => new Permission
+        {
+            Name        = p.Name,
+            DisplayName = p.DisplayName,
+            Category    = p.Category,
+            Description = p.Description
+        }).ToList();
+
+        db.Permissions.AddRange(permissions);
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seeded {Count} permissions.", permissions.Count);
+    }
+
+    // ── Role → Permission default assignments ──────────────────────────────────
+    private static async Task SeedRolePermissionsAsync(
+        ApplicationDbContext db,
+        RoleManager<ApplicationRole> roleManager,
+        ILogger logger)
+    {
+        if (await db.RolePermissions.AnyAsync()) return;
+
+        var allPerms = await db.Permissions.ToListAsync();
+
+        // Administrator — all permissions
+        var admin = await roleManager.FindByNameAsync("Administrator");
+        if (admin != null)
+        {
+            db.RolePermissions.AddRange(allPerms.Select(perm =>
+                new RolePermission { RoleId = admin.Id, PermissionId = perm.Id }));
+        }
+
+        // Manager — full asset/doc/org operations, no user/role/audit management
+        var manager = await roleManager.FindByNameAsync("Manager");
+        if (manager != null)
+        {
+            var names = new[]
+            {
+                Permissions.DashboardView,
+                Permissions.OrganizationView, Permissions.OrganizationCreate, Permissions.OrganizationEdit,
+                Permissions.AssetsView, Permissions.AssetsCreate, Permissions.AssetsEdit,
+                Permissions.AssetsAssign, Permissions.AssetsArchive, Permissions.AssetsChangeStatus,
+                Permissions.DocumentsView, Permissions.DocumentsUpload, Permissions.DocumentsDelete,
+                Permissions.CategoriesView,
+            };
+            db.RolePermissions.AddRange(allPerms.Where(p => names.Contains(p.Name)).Select(perm =>
+                new RolePermission { RoleId = manager.Id, PermissionId = perm.Id }));
+        }
+
+        // Viewer — read only
+        var viewer = await roleManager.FindByNameAsync("Viewer");
+        if (viewer != null)
+        {
+            var names = new[]
+            {
+                Permissions.DashboardView,
+                Permissions.OrganizationView,
+                Permissions.AssetsView,
+                Permissions.DocumentsView,
+                Permissions.CategoriesView,
+            };
+            db.RolePermissions.AddRange(allPerms.Where(p => names.Contains(p.Name)).Select(perm =>
+                new RolePermission { RoleId = viewer.Id, PermissionId = perm.Id }));
+        }
+
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seeded role-permission assignments.");
     }
 }

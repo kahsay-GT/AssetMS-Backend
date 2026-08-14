@@ -4,6 +4,7 @@ using AssetMS.Application.Features.Categories.Commands;
 using AssetMS.Application.Features.Dashboard;
 using AssetMS.Application.Features.Documents.Commands;
 using AssetMS.Application.Features.OrganizationUnits.Commands;
+using AssetMS.Application.Features.Roles;
 using AssetMS.Application.Features.Users.Commands;
 using AssetMS.Application.Interfaces;
 using AssetMS.Domain.Entities;
@@ -55,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<UserService>();
         services.AddScoped<CategoryService>();
         services.AddScoped<DashboardService>();
+        services.AddScoped<RoleService>();
 
         return services;
     }
