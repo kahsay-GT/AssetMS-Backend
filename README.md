@@ -188,6 +188,16 @@ The seeder creates:
 - Asset categories
 - 7 sample assets with history records
 
+### Sample Documents
+
+The `sample-data/uploads/` folder contains document files referenced in the database export. After importing the database:
+
+```bash
+cp -r sample-data/uploads/ src/AssetMS.API/uploads/
+```
+
+See `sample-data/README.md` for details.
+
 ---
 
 ## Running the API

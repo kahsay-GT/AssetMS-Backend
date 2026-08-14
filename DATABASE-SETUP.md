@@ -139,7 +139,14 @@ psql -U postgres -d assetms -f database-export.sql
   - Organization hierarchy (3 levels, 8 units)
   - 5 asset categories
   - 7 sample assets with history records
+  - 5 sample asset documents (metadata)
   - Audit log entries
+
+**Note:** The actual document files are in the `sample-data/uploads/` folder. Copy them to `src/AssetMS.API/uploads/` after importing the database:
+
+```bash
+cp -r sample-data/uploads/ src/AssetMS.API/uploads/
+```
 
 ---
 
