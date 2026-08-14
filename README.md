@@ -77,39 +77,43 @@ The project follows **Clean Architecture**:
 
 ## PostgreSQL Setup
 
-### Option 1: Quick Setup (using provided script)
+**Quick Start:** See [DATABASE-SETUP.md](DATABASE-SETUP.md) for complete instructions.
 
-Run the setup script as the postgres superuser:
+### Option 1: Import Complete Database (Recommended)
 
 ```bash
-psql -U postgres -f database-setup.sql
+# Create database
+psql -U postgres -c "CREATE DATABASE assetms;"
+
+# Import schema + sample data
+psql -U postgres -d assetms -f database-export.sql
 ```
 
-This creates the `assetms` database with default settings.
+The export includes all tables, indexes, sample data, and test accounts.
 
-### Option 2: Manual Setup
-
-Create the database manually:
+### Option 2: Use EF Core Migrations
 
 ```bash
+# Create empty database
 psql -U postgres -c "CREATE DATABASE assetms;"
+
+# Run migrations
+dotnet ef database update \
+  --project src/AssetMS.Infrastructure \
+  --startup-project src/AssetMS.API
+
+# Seed sample data
+cd src/AssetMS.API && dotnet run -- --seed
 ```
 
 ### Connection Configuration
 
-The application is configured to connect to:
-
+Default connection:
 ```
 Host=localhost; Database=assetms; Username=postgres; Password=password
 ```
 
-To use different credentials, update `appsettings.Development.json` or set environment variables (see [Environment Configuration](#environment-configuration)).
-
-### Verify Connection
-
-```bash
-psql -U postgres -d assetms -c "SELECT version();"
-```
+Update in `appsettings.Development.json` or via environment variables.
 
 ---
 
