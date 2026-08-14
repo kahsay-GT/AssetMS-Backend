@@ -11,6 +11,8 @@ public interface IApplicationDbContext
     DbSet<AssetDocument> AssetDocuments { get; }
     DbSet<AssetHistory> AssetHistories { get; }
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<Permission> Permissions { get; }
+    DbSet<RolePermission> RolePermissions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
